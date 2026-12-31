@@ -136,6 +136,38 @@
       background: rgba(19, 38, 60, 0.56);
     }
 
+    body[data-scenery="aurora"] {
+      --background: #17141f;
+      --content: #211c2b;
+      --card: #1f1a29;
+      --sidebar: #181421;
+      --card-border: rgba(232, 212, 224, 0.24);
+      --border: rgba(226, 206, 220, 0.20);
+      --foreground: #f8f3f7;
+      --muted-foreground: #c4b5c4;
+      --primary: #e6c2cf;
+      --primary-foreground: #24131c;
+      --secondary: rgba(226, 206, 220, 0.14);
+      --accent: #7ef2d4;
+    }
+    body[data-scenery="aurora"] #sceneryVeil {
+      background: linear-gradient(180deg, rgba(20, 16, 28, 0.14) 0%, rgba(26, 20, 34, 0.22) 100%) !important;
+    }
+    body[data-scenery="aurora"] .glass-panel {
+      background: rgba(30, 24, 38, 0.66);
+      backdrop-filter: blur(13px);
+      -webkit-backdrop-filter: blur(13px);
+      box-shadow: 0 10px 30px rgba(10, 6, 16, 0.28), inset 0 1px 0 rgba(246, 232, 240, 0.16);
+    }
+    body[data-scenery="aurora"] .glass-sidebar {
+      background: rgba(24, 19, 32, 0.74);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    body[data-scenery="aurora"] .glass-subtle {
+      background: rgba(36, 29, 46, 0.56);
+    }
+
     body[data-scenery="cyber"] {
       --background: #080515;
       --content: #120b29;
@@ -258,6 +290,7 @@
       <option value="misty">🌲 晨雾森林</option>
       <option value="midnight">🏮 深夜暖灯</option>
       <option value="snowy">❄️ 凛冬大雪</option>
+      <option value="aurora">🌌 暮色极光</option>
       <option value="cyber">🌆 赛博朋克</option>
     </select>
     <span id="peekSpeakingBadge" class="text-xs font-mono px-2 py-0.5 rounded-lg glass-subtle text-[var(--muted-foreground)]">🎙️ 00:00 / 15:00</span>
@@ -386,6 +419,7 @@
               <option value="misty">🌲 晨雾森林</option>
               <option value="midnight">🏮 深夜暖灯</option>
               <option value="snowy">❄️ 凛冬大雪</option>
+              <option value="aurora">🌌 暮色极光</option>
               <option value="cyber">🌆 赛博朋克</option>
               <option value="clean">📄 纯净无干扰</option>
             </select>
@@ -1472,6 +1506,7 @@
     let forestScene = { backTrees: [], midTrees: [], mistPuffs: [], leafDews: [], glassDews: [], sparkles: [], ripples: [] };
     let lampScene = { bokeh: [], motes: [] };
     let snowScene = { flakes: [], crystals: [], backTrees: [], frontTrees: [], gusts: [] };
+    let auroraScene = { stars: [], meteors: [], motes: [], smoke: [], backTrees: [], frontTrees: [] };
     let cyberScene = { backBuildings: [], frontBuildings: [], cars: [], rain: [], signs: [] };
     let lastFrameTime = performance.now();
 
@@ -1611,7 +1646,7 @@
         ember: i % 4 === 0
       }));
 
-      // Snowy Winter entities (Heavy 3-depth Snowfall + Rotating Crystals + Snow-Laden Pines + Wind Gusts)
+      // Snowy Winter entities (Original Snowy Winter scene kept intact)
       snowScene.flakes = Array.from({ length: 185 }, (_, i) => {
         const layer = i < 78 ? 0 : (i < 148 ? 1 : 2);
         return {
@@ -1671,6 +1706,56 @@
         h: 36 + Math.random() * 44,
         speed: 2.2 + Math.random() * 2.4,
         alpha: 0.05 + Math.random() * 0.06
+      }));
+
+      // Twilight Aurora entities (暮色极光: Pure Starry Plum-Rose Sky + Dancing Aurora Curtains + Lake Reflection, NO Snow)
+      auroraScene.stars = Array.from({ length: 82 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h * 0.50,
+        r: 0.6 + Math.random() * 1.45,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.9 + Math.random() * 2.1
+      }));
+      auroraScene.meteors = Array.from({ length: 2 }, (_, i) => ({
+        x: w * (0.25 + i * 0.45),
+        y: h * (0.08 + i * 0.09),
+        len: 70 + i * 28,
+        speed: 7.5 + i * 2,
+        progress: -i * 180 - 60,
+        cooldown: 260 + i * 190
+      }));
+      auroraScene.motes = Array.from({ length: 30 }, (_, i) => ({
+        x: Math.random() * w,
+        y: h * (0.45 + Math.random() * 0.50),
+        r: 1.0 + Math.random() * 1.9,
+        vx: (Math.random() - 0.5) * 0.16,
+        vy: -0.06 - Math.random() * 0.14,
+        phase: Math.random() * Math.PI * 2,
+        hue: i % 3 === 0 ? '130, 245, 215' : (i % 3 === 1 ? '245, 178, 214' : '255, 216, 168')
+      }));
+      auroraScene.smoke = Array.from({ length: 12 }, (_, i) => ({
+        age: i / 12,
+        drift: (Math.random() - 0.5) * 10,
+        size: 3.5 + Math.random() * 4.5
+      }));
+
+      const backGroves = [0.02, 0.06, 0.11, 0.16, 0.22, 0.28, 0.36, 0.44, 0.54, 0.62, 0.69, 0.86, 0.91, 0.96];
+      auroraScene.backTrees = backGroves.map((rx, i) => ({
+        x: rx * w + Math.sin(i * 5.7) * 12,
+        height: h * (0.11 + ((i * 37) % 8) * 0.012) + (rx < 0.20 || rx > 0.84 ? 46 : 0),
+        width: 38 + ((i * 23) % 24),
+        seed: i * 17 + 3,
+        phase: i * 0.85,
+        swayAmp: 1.3 + (i % 3) * 0.45
+      }));
+      const frontGroves = [0.01, 0.07, 0.13, 0.19, 0.88, 0.94, 0.99];
+      auroraScene.frontTrees = frontGroves.map((rx, i) => ({
+        x: rx * w + Math.cos(i * 4.3) * 14,
+        height: h * (0.18 + ((i * 41) % 10) * 0.014) + (rx < 0.14 || rx > 0.88 ? 72 : 0),
+        width: 54 + ((i * 29) % 30),
+        seed: i * 29 + 11,
+        phase: i * 1.1 + 0.7,
+        swayAmp: 1.8 + (i % 3) * 0.55
       }));
 
       // Cyberpunk Neon City entities (Skyline Towers + Neon Signs + Hover-Cars + Synthwave Grid + Neon Rain)
@@ -2375,8 +2460,279 @@
       }
     }
 
+    function drawWinterFir(x, baseY, height, width, seed, bodyColor, frostColor, sway) {
+      // Natural painterly evergreen fir silhouette (irregular feathery boughs, no cartoon triangle hats)
+      const trunkW = Math.max(3.5, width * 0.09);
+      ctx.fillStyle = bodyColor;
+      ctx.beginPath();
+      ctx.moveTo(x - trunkW * 0.6, baseY + 12);
+      ctx.lineTo(x + trunkW * 0.6, baseY + 12);
+      ctx.lineTo(x + trunkW * 0.18 + sway * 0.4, baseY - height * 0.85);
+      ctx.lineTo(x - trunkW * 0.18 + sway * 0.4, baseY - height * 0.85);
+      ctx.closePath();
+      ctx.fill();
+
+      const levels = 11;
+      for (let i = 0; i < levels; i++) {
+        const u = i / (levels - 1);
+        const y = baseY - height * (0.14 + u * 0.84);
+        const nextY = baseY - height * (0.14 + Math.min(1, u + 0.14) * 0.84);
+        const asymL = 0.85 + Math.abs(Math.sin(seed + i * 2.1)) * 0.30;
+        const asymR = 0.85 + Math.abs(Math.cos(seed + i * 1.7)) * 0.30;
+        const span = width * 0.56 * Math.pow(1 - u * 0.84, 0.82);
+        const bSway = sway * Math.pow(u, 1.4);
+        const tipSway = sway * Math.pow(Math.min(1, u + 0.14), 1.5);
+        const droop = 7 + (1 - u) * 11;
+
+        // Soft organic dark-indigo pine bough
+        ctx.fillStyle = bodyColor;
+        ctx.beginPath();
+        ctx.moveTo(x + tipSway, nextY - 5);
+        ctx.bezierCurveTo(
+          x + bSway - span * 0.35 * asymL, y - 2,
+          x + bSway - span * 0.78 * asymL, y + droop * 0.4,
+          x + bSway - span * asymL, y + droop
+        );
+        ctx.quadraticCurveTo(x + bSway - span * 0.35, y + droop * 0.45, x + bSway, y + droop * 0.75);
+        ctx.quadraticCurveTo(x + bSway + span * 0.35, y + droop * 0.45, x + bSway + span * asymR, y + droop);
+        ctx.bezierCurveTo(
+          x + bSway + span * 0.78 * asymR, y + droop * 0.4,
+          x + bSway + span * 0.35 * asymR, y - 2,
+          x + tipSway, nextY - 5
+        );
+        ctx.closePath();
+        ctx.fill();
+
+        // Delicate moonlit frost & snow dusting on the upper-left bough ridges (organic, painterly)
+        if (i > 0 && (i % 2 === 0 || u > 0.55)) {
+          ctx.strokeStyle = frostColor;
+          ctx.lineWidth = Math.max(1.2, (1 - u * 0.55) * 3.0);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(x + tipSway - 1, nextY - 2);
+          ctx.quadraticCurveTo(x + bSway - span * 0.42 * asymL, y + droop * 0.15, x + bSway - span * 0.84 * asymL, y + droop * 0.78);
+          ctx.stroke();
+
+          if (u > 0.45) {
+            ctx.beginPath();
+            ctx.moveTo(x + tipSway + 1, nextY - 1);
+            ctx.quadraticCurveTo(x + bSway + span * 0.32 * asymR, y + droop * 0.18, x + bSway + span * 0.62 * asymR, y + droop * 0.62);
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    function drawSnowyForegroundBough(side, w, h, t) {
+      const isLeft = side === 'left';
+      const sway = Math.sin(t * 0.55 + (isLeft ? 0 : 2.1)) * 4;
+      const rootX = isLeft ? -16 : w + 16;
+      const dir = isLeft ? 1 : -1;
+      const span = Math.min(w * 0.23, 270);
+
+      const boughs = [
+        { startY: h * 0.03, endX: rootX + dir * span, endY: h * 0.13, ctrlY: h * 0.05, thick: 4.5 },
+        { startY: h * 0.14, endX: rootX + dir * span * 0.62, endY: h * 0.23, ctrlY: h * 0.16, thick: 3.4 }
+      ];
+
+      boughs.forEach((b, bi) => {
+        const bSway = sway * (bi === 0 ? 1 : 0.72);
+        const ex = b.endX + bSway * 0.4;
+        const ey = b.endY + bSway;
+        const cx = (rootX + ex) * 0.5;
+        const cy = b.ctrlY + bSway * 0.5;
+
+        // Soft frosted evergreen pine needle fan
+        const tufts = 18;
+        const snowPts = [];
+        for (let i = 1; i <= tufts; i++) {
+          const u = i / tufts;
+          const inv = 1 - u;
+          const px = inv * inv * rootX + 2 * inv * u * cx + u * u * ex;
+          const py = inv * inv * b.startY + 2 * inv * u * cy + u * u * ey;
+          const len = (20 + Math.sin(i * 2.3) * 6) * (1.08 - u * 0.42);
+          snowPts.push({ x: px, y: py, w: (1 - u * 0.55) * 9.5 + Math.sin(i * 1.9) * 2.2 });
+
+          ctx.strokeStyle = 'rgba(42, 34, 52, 0.82)';
+          ctx.lineWidth = 1.4;
+          for (let n = -4; n <= 4; n++) {
+            const baseAng = isLeft ? 0.55 : (Math.PI - 0.55);
+            const ang = baseAng + n * 0.26 + Math.sin(i + n) * 0.08;
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(px + Math.cos(ang) * len, py + Math.sin(ang) * len);
+            ctx.stroke();
+          }
+        }
+
+        // Main smoky twilight branch spine
+        ctx.strokeStyle = 'rgba(34, 27, 42, 0.90)';
+        ctx.lineWidth = b.thick;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(rootX, b.startY);
+        ctx.quadraticCurveTo(cx, cy, ex, ey);
+        ctx.stroke();
+
+        // Continuous fresh snow draped softly along top edge of branch (tinted faintly by winter dusk)
+        if (snowPts.length > 2) {
+          const sg = ctx.createLinearGradient(0, b.startY - 12, 0, ey + 6);
+          sg.addColorStop(0, 'rgba(252, 244, 248, 0.90)');
+          sg.addColorStop(0.65, 'rgba(220, 206, 222, 0.80)');
+          sg.addColorStop(1, 'rgba(156, 138, 164, 0.45)');
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.moveTo(snowPts[0].x, snowPts[0].y + 1);
+          for (let i = 0; i < snowPts.length; i++) {
+            const p = snowPts[i];
+            ctx.lineTo(p.x, p.y - p.w);
+          }
+          for (let i = snowPts.length - 1; i >= 0; i--) {
+            const p = snowPts[i];
+            ctx.lineTo(p.x, p.y + 1.5);
+          }
+          ctx.closePath();
+          ctx.fill();
+        }
+      });
+    }
+
+    function drawSnowyCabin(x, y, scale, t) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      const hearthFlicker = 0.92 + 0.05 * Math.sin(t * 2.2) + 0.03 * Math.sin(t * 4.8);
+
+      // Soft warm hearth light diffused across dusk snow
+      const snowReflect = ctx.createRadialGradient(0, 14, 4, 0, 14, 150);
+      snowReflect.addColorStop(0, `rgba(255, 198, 118, ${0.34 * hearthFlicker})`);
+      snowReflect.addColorStop(0.38, `rgba(255, 162, 86, ${0.15 * hearthFlicker})`);
+      snowReflect.addColorStop(1, 'rgba(255, 150, 72, 0)');
+      ctx.fillStyle = snowReflect;
+      ctx.beginPath();
+      ctx.arc(0, 14, 150, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tiny warm trail lantern beside snow path
+      const lx = -58;
+      const ly = 14;
+      ctx.strokeStyle = '#332838';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(lx, ly);
+      ctx.lineTo(lx, ly - 20);
+      ctx.stroke();
+      const lg = ctx.createRadialGradient(lx, ly - 22, 1, lx, ly - 22, 28);
+      lg.addColorStop(0, `rgba(255, 240, 190, ${0.95 * hearthFlicker})`);
+      lg.addColorStop(0.35, `rgba(255, 182, 92, ${0.44 * hearthFlicker})`);
+      lg.addColorStop(1, 'rgba(255, 160, 68, 0)');
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.arc(lx, ly - 22, 28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff5d6';
+      ctx.beginPath();
+      ctx.arc(lx, ly - 22, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Gentle slow curling silver-white chimney smoke
+      for (const sm of auroraScene.smoke) {
+        const sy = -44 - sm.age * 74;
+        const sx = 20 - sm.age * 20 + Math.sin(t * 0.8 + sm.age * 4) * 5 + sm.drift * sm.age;
+        const sr = sm.size * (0.75 + sm.age * 2.5);
+        const sa = Math.sin(sm.age * Math.PI) * 0.24;
+        const smg = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr);
+        smg.addColorStop(0, `rgba(242, 232, 240, ${sa})`);
+        smg.addColorStop(1, 'rgba(242, 232, 240, 0)');
+        ctx.fillStyle = smg;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Chimney & dark plum-walnut cabin body
+      ctx.fillStyle = '#2a202d';
+      ctx.fillRect(15, -44, 8, 22);
+
+      ctx.fillStyle = '#261d29';
+      ctx.beginPath();
+      ctx.moveTo(-34, 14);
+      ctx.lineTo(-34, -14);
+      ctx.lineTo(0, -38);
+      ctx.lineTo(34, -14);
+      ctx.lineTo(34, 14);
+      ctx.closePath();
+      ctx.fill();
+
+      // Plush dusk-lit snow roof
+      const roofGrad = ctx.createLinearGradient(0, -44, 0, -10);
+      roofGrad.addColorStop(0, '#f8eef3');
+      roofGrad.addColorStop(0.65, '#d8c8d6');
+      roofGrad.addColorStop(1, '#a391a8');
+      ctx.fillStyle = roofGrad;
+      ctx.beginPath();
+      ctx.moveTo(-40, -11);
+      ctx.quadraticCurveTo(-22, -26, 0, -43);
+      ctx.quadraticCurveTo(22, -26, 40, -11);
+      ctx.quadraticCurveTo(38, -5, 31, -8);
+      ctx.lineTo(0, -32);
+      ctx.lineTo(-31, -8);
+      ctx.quadraticCurveTo(-38, -5, -40, -11);
+      ctx.closePath();
+      ctx.fill();
+
+      // Cozy lit amber windows
+      [-12, 12].forEach((wx) => {
+        const wg = ctx.createRadialGradient(wx, -1, 1, wx, -1, 24);
+        wg.addColorStop(0, `rgba(255, 228, 152, ${0.88 * hearthFlicker})`);
+        wg.addColorStop(0.45, `rgba(255, 174, 72, ${0.38 * hearthFlicker})`);
+        wg.addColorStop(1, 'rgba(255, 150, 50, 0)');
+        ctx.fillStyle = wg;
+        ctx.beginPath();
+        ctx.arc(wx, -1, 24, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = `rgba(255, 214, 124, ${0.98 * hearthFlicker})`;
+        ctx.fillRect(wx - 6, -7, 12, 12);
+        ctx.strokeStyle = '#2a202d';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(wx, -7); ctx.lineTo(wx, 5);
+        ctx.moveTo(wx - 6, -1); ctx.lineTo(wx + 6, -1);
+        ctx.stroke();
+      });
+
+      ctx.fillStyle = `rgba(255, 212, 120, ${0.92 * hearthFlicker})`;
+      ctx.beginPath();
+      ctx.arc(0, -21, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawSnowCrystal(x, y, size, rot, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.strokeStyle = `rgba(252, 244, 248, ${alpha})`;
+      ctx.lineWidth = 1.1;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 6; i++) {
+        ctx.rotate(Math.PI / 3);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -size);
+        ctx.moveTo(0, -size * 0.50);
+        ctx.lineTo(-size * 0.28, -size * 0.72);
+        ctx.moveTo(0, -size * 0.50);
+        ctx.lineTo(size * 0.28, -size * 0.72);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     function drawSnowPine(x, baseY, height, width, tiers, treeColor, snowColor, sway) {
-      // Dark winter trunk
       ctx.fillStyle = treeColor;
       const trunkW = Math.max(6, width * 0.11);
       const trunkH = height * 0.34;
@@ -2400,7 +2756,6 @@
         const tipSway = sway * Math.pow(t1, 1.5);
         const droop = 8 + (1 - t0) * 10;
 
-        // Evergreen bough silhouette
         ctx.fillStyle = treeColor;
         ctx.beginPath();
         ctx.moveTo(x + tipSway, tierTopY);
@@ -2410,7 +2765,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Thick bright white snow blanket resting on upper half of each bough
         ctx.fillStyle = snowColor;
         const snowDrop = (tierBaseY - tierTopY) * 0.54;
         const snowHalfW = halfW * 0.76;
@@ -2425,31 +2779,9 @@
       }
     }
 
-    function drawSnowCrystal(x, y, size, rot, alpha) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(rot);
-      ctx.strokeStyle = `rgba(235, 248, 255, ${alpha})`;
-      ctx.lineWidth = 1.15;
-      ctx.lineCap = 'round';
-      for (let i = 0; i < 6; i++) {
-        ctx.rotate(Math.PI / 3);
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(0, -size);
-        ctx.moveTo(0, -size * 0.52);
-        ctx.lineTo(-size * 0.28, -size * 0.74);
-        ctx.moveTo(0, -size * 0.52);
-        ctx.lineTo(size * 0.28, -size * 0.74);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-
     function drawSnowyScene(w, h, t, dt) {
       const stepScale = dt / 16.67;
 
-      // 1. Crisp arctic twilight-blue snowfall sky
       const sky = ctx.createLinearGradient(0, 0, 0, h);
       sky.addColorStop(0, '#0a1426');
       sky.addColorStop(0.34, '#162945');
@@ -2459,7 +2791,6 @@
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, w, h);
 
-      // 2. Pale winter moon glow peeking through snowy haze
       const moonX = w * 0.22;
       const moonY = h * 0.16;
       const moonPulse = 0.94 + 0.06 * Math.sin(t * 0.7);
@@ -2475,7 +2806,6 @@
       ctx.arc(moonX, moonY, 22, 0, Math.PI * 2);
       ctx.fill();
 
-      // 3. Snow-covered distant mountains with crisp moonlit ridges
       ctx.fillStyle = 'rgba(25, 46, 74, 0.76)';
       ctx.beginPath();
       ctx.moveTo(0, h * 0.68);
@@ -2489,7 +2819,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Subtle snow sheen on upper ridge peaks
       ctx.strokeStyle = 'rgba(220, 240, 255, 0.34)';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
@@ -2501,7 +2830,6 @@
       ctx.lineTo(w, h * 0.48);
       ctx.stroke();
 
-      // 4. Far snowfall layer + distant snow-laden pines
       const windWave = Math.sin(t * 0.45) * 0.85 - 0.55;
       for (const f of snowScene.flakes) {
         if (f.layer !== 0) continue;
@@ -2521,7 +2849,6 @@
         drawSnowPine(tr.x, h - 10, tr.height, tr.width, tr.tiers, 'rgba(18, 34, 56, 0.78)', 'rgba(205, 228, 250, 0.58)', sway);
       }
 
-      // 5. Mid snowfall + blowing snow mist gusts
       for (const g of snowScene.gusts) {
         g.x -= g.speed * stepScale;
         if (g.x + g.len < -80) g.x = w + 80;
@@ -2552,13 +2879,11 @@
         ctx.fill();
       }
 
-      // 6. Foreground heavy snow-laden pines
       for (const tr of snowScene.frontTrees) {
         const sway = Math.sin(t * 1.25 + tr.phase) * tr.swayAmp + windWave * 3;
         drawSnowPine(tr.x, h + 4, tr.height, tr.width, tr.tiers, 'rgba(13, 26, 44, 0.90)', 'rgba(236, 247, 255, 0.86)', sway);
       }
 
-      // 7. Soft snowbank drift along bottom window sill
       const bankGrad = ctx.createLinearGradient(0, h - 54, 0, h);
       bankGrad.addColorStop(0, 'rgba(232, 245, 255, 0.72)');
       bankGrad.addColorStop(0.5, 'rgba(196, 224, 248, 0.85)');
@@ -2573,7 +2898,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // 8. Near heavy bokeh snowflakes + spinning 6-branch ice crystals
       for (const f of snowScene.flakes) {
         if (f.layer !== 2) continue;
         f.x += (f.vx + windWave * 1.4 + Math.sin(t * f.swayFreq + f.phase) * f.swayAmp) * stepScale;
@@ -2601,7 +2925,6 @@
         drawSnowCrystal(c.x, c.y, c.size, c.rot, c.alpha);
       }
 
-      // 9. Frosted icy corners vignette + thin snow ridge on window crossbar
       const frost = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.36, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
       frost.addColorStop(0, 'rgba(220, 242, 255, 0)');
       frost.addColorStop(1, 'rgba(210, 238, 255, 0.22)');
@@ -2617,6 +2940,285 @@
       ctx.lineTo(0, h * 0.62 + 2);
       ctx.closePath();
       ctx.fill();
+    }
+
+    function drawAuroraLakesideCabin(x, y, scale, t) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      const hearthFlicker = 0.92 + 0.05 * Math.sin(t * 2.1) + 0.03 * Math.sin(t * 4.7);
+
+      // Gentle chimney smoke rising softly into twilight sky
+      for (const sm of auroraScene.smoke) {
+        const sy = -42 - sm.age * 68;
+        const sx = 18 - sm.age * 16 + Math.sin(t * 0.8 + sm.age * 4) * 5 + sm.drift * sm.age;
+        const sr = sm.size * (0.7 + sm.age * 2.4);
+        const sa = Math.sin(sm.age * Math.PI) * 0.18;
+        const smg = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr);
+        smg.addColorStop(0, `rgba(226, 206, 224, ${sa})`);
+        smg.addColorStop(1, 'rgba(226, 206, 224, 0)');
+        ctx.fillStyle = smg;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Shore lantern post
+      const lx = -54;
+      const ly = 12;
+      ctx.strokeStyle = '#241a2b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(lx, ly);
+      ctx.lineTo(lx, ly - 20);
+      ctx.stroke();
+      const lg = ctx.createRadialGradient(lx, ly - 22, 1, lx, ly - 22, 26);
+      lg.addColorStop(0, `rgba(255, 238, 186, ${0.95 * hearthFlicker})`);
+      lg.addColorStop(0.35, `rgba(255, 178, 92, ${0.40 * hearthFlicker})`);
+      lg.addColorStop(1, 'rgba(255, 150, 68, 0)');
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.arc(lx, ly - 22, 26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff5d6';
+      ctx.beginPath();
+      ctx.arc(lx, ly - 22, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Dark wooden cabin & clean dark slate roof (NO snow)
+      ctx.fillStyle = '#201726';
+      ctx.fillRect(14, -42, 7, 20);
+      ctx.beginPath();
+      ctx.moveTo(-32, 12);
+      ctx.lineTo(-32, -13);
+      ctx.lineTo(0, -35);
+      ctx.lineTo(32, -13);
+      ctx.lineTo(32, 12);
+      ctx.closePath();
+      ctx.fill();
+
+      // Clean pitched twilight roof catching faint aurora rim light
+      ctx.strokeStyle = 'rgba(232, 198, 218, 0.42)';
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-37, -10);
+      ctx.lineTo(0, -37);
+      ctx.lineTo(37, -10);
+      ctx.stroke();
+
+      // Warm amber glowing cabin windows
+      [-11, 11].forEach((wx) => {
+        const wg = ctx.createRadialGradient(wx, -1, 1, wx, -1, 24);
+        wg.addColorStop(0, `rgba(255, 228, 152, ${0.86 * hearthFlicker})`);
+        wg.addColorStop(0.45, `rgba(255, 172, 74, ${0.36 * hearthFlicker})`);
+        wg.addColorStop(1, 'rgba(255, 148, 52, 0)');
+        ctx.fillStyle = wg;
+        ctx.beginPath();
+        ctx.arc(wx, -1, 24, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = `rgba(255, 214, 124, ${0.98 * hearthFlicker})`;
+        ctx.fillRect(wx - 5.5, -6.5, 11, 11);
+        ctx.strokeStyle = '#201726';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(wx, -6.5); ctx.lineTo(wx, 4.5);
+        ctx.moveTo(wx - 5.5, -1); ctx.lineTo(wx + 5.5, -1);
+        ctx.stroke();
+      });
+
+      // Shimmering warm reflection streaks on the lake water below the cabin
+      for (let i = 0; i < 6; i++) {
+        const ry = 22 + i * 9;
+        const rw = (36 - i * 4) + Math.sin(t * 2.2 + i * 1.4) * 7;
+        ctx.fillStyle = `rgba(255, 198, 112, ${(0.24 - i * 0.032) * hearthFlicker})`;
+        ctx.beginPath();
+        ctx.ellipse(Math.sin(t * 1.5 + i) * 4, ry, Math.max(6, rw), 2.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function drawAuroraSnowScene(w, h, t, dt) {
+      const stepScale = dt / 16.67;
+      const lakeY = h * 0.78;
+
+      for (const sm of auroraScene.smoke) {
+        sm.age = (sm.age + 0.0012 * stepScale) % 1;
+      }
+
+      // 1. Same smoky plum-rose twilight palette (颜色不变！无雪纯极光)
+      const sky = ctx.createLinearGradient(0, 0, 0, lakeY);
+      sky.addColorStop(0, '#120e1c');
+      sky.addColorStop(0.32, '#241c33');
+      sky.addColorStop(0.66, '#48344b');
+      sky.addColorStop(1, '#704e60');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, lakeY);
+
+      // 2. Twinkling stars & occasional graceful shooting stars
+      for (const st of auroraScene.stars) {
+        const tw = 0.22 + 0.78 * (0.5 + 0.5 * Math.sin(t * st.speed + st.phase));
+        ctx.fillStyle = `rgba(250, 238, 252, ${tw * 0.65})`;
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (const mt of auroraScene.meteors) {
+        mt.progress += stepScale;
+        if (mt.progress > 0 && mt.progress < 42) {
+          const p = mt.progress / 42;
+          const mx = mt.x + mt.progress * mt.speed;
+          const my = mt.y + mt.progress * mt.speed * 0.36;
+          const alpha = Math.sin(p * Math.PI) * 0.85;
+          const mg = ctx.createLinearGradient(mx, my, mx - mt.len, my - mt.len * 0.36);
+          mg.addColorStop(0, `rgba(255, 245, 252, ${alpha})`);
+          mg.addColorStop(0.4, `rgba(232, 182, 224, ${alpha * 0.45})`);
+          mg.addColorStop(1, 'rgba(232, 182, 224, 0)');
+          ctx.strokeStyle = mg;
+          ctx.lineWidth = 1.6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(mx, my);
+          ctx.lineTo(mx - mt.len, my - mt.len * 0.36);
+          ctx.stroke();
+        } else if (mt.progress >= mt.cooldown) {
+          mt.progress = -40;
+          mt.x = w * (0.08 + Math.random() * 0.62);
+          mt.y = h * (0.04 + Math.random() * 0.22);
+        }
+      }
+
+      // 3. HERO: Pure, Smooth, Flowing Silk Aurora Waves (无任何竖条纹/硬线，真正柔滑流动的极光彩带！)
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const bands = [
+        { yBase: h * 0.24, amp: 52, speed: 0.28, thick: h * 0.22, c1: '92, 244, 206', c2: '164, 128, 250', alpha: 0.14 },
+        { yBase: h * 0.34, amp: 44, speed: -0.22, thick: h * 0.20, c1: '246, 148, 204', c2: '198, 114, 246', alpha: 0.13 },
+        { yBase: h * 0.15, amp: 34, speed: 0.18, thick: h * 0.17, c1: '124, 232, 255', c2: '182, 142, 252', alpha: 0.10 }
+      ];
+
+      bands.forEach((bd, bi) => {
+        const count = 16;
+        for (let i = 0; i <= count; i++) {
+          const u = i / count;
+          const x = -w * 0.10 + u * (w * 1.20);
+          const wave = Math.sin(u * Math.PI * 1.9 + t * bd.speed + bi * 1.9) * bd.amp
+                     + Math.cos(u * Math.PI * 3.1 - t * bd.speed * 0.65 + bi) * (bd.amp * 0.32);
+          const y = bd.yBase + wave;
+          const breath = 0.72 + 0.28 * Math.sin(t * 0.55 + u * 3.2 + bi * 2.1);
+          const rx = Math.max(150, (w / count) * 2.35);
+          const ry = bd.thick * (0.78 + 0.28 * breath);
+          const a = bd.alpha * breath;
+
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(Math.sin(u * Math.PI * 1.8 + t * bd.speed + bi) * 0.16);
+          ctx.scale(1, ry / rx);
+          const g = ctx.createRadialGradient(0, 0, rx * 0.05, 0, 0, rx);
+          g.addColorStop(0, `rgba(${bd.c1}, ${a})`);
+          g.addColorStop(0.45, `rgba(${bd.c2}, ${a * 0.62})`);
+          g.addColorStop(0.80, `rgba(${bd.c2}, ${a * 0.18})`);
+          g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(0, 0, rx, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      });
+      ctx.restore();
+
+      // 4. Soft smoky-plum twilight mountains framing the aurora horizon (NO snow)
+      const farMtn = ctx.createLinearGradient(0, h * 0.46, 0, lakeY);
+      farMtn.addColorStop(0, 'rgba(132, 98, 128, 0.42)');
+      farMtn.addColorStop(0.42, 'rgba(56, 42, 66, 0.78)');
+      farMtn.addColorStop(1, 'rgba(28, 21, 36, 0.94)');
+      ctx.fillStyle = farMtn;
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.66);
+      ctx.quadraticCurveTo(w * 0.16, h * 0.50, w * 0.34, h * 0.60);
+      ctx.quadraticCurveTo(w * 0.52, h * 0.45, w * 0.72, h * 0.59);
+      ctx.quadraticCurveTo(w * 0.86, h * 0.50, w, h * 0.58);
+      ctx.lineTo(w, lakeY + 2);
+      ctx.lineTo(0, lakeY + 2);
+      ctx.closePath();
+      ctx.fill();
+
+      const nearMtn = ctx.createLinearGradient(0, h * 0.58, 0, lakeY);
+      nearMtn.addColorStop(0, 'rgba(96, 72, 102, 0.52)');
+      nearMtn.addColorStop(0.45, 'rgba(38, 29, 48, 0.88)');
+      nearMtn.addColorStop(1, 'rgba(20, 15, 28, 0.98)');
+      ctx.fillStyle = nearMtn;
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.72);
+      ctx.quadraticCurveTo(w * 0.22, h * 0.62, w * 0.48, h * 0.71);
+      ctx.quadraticCurveTo(w * 0.72, h * 0.62, w, h * 0.69);
+      ctx.lineTo(w, lakeY + 2);
+      ctx.lineTo(0, lakeY + 2);
+      ctx.closePath();
+      ctx.fill();
+
+      // 5. Tranquil Mirror Twilight Lake reflecting the dancing aurora colors (暮色极光湖面倒影)
+      const lakeGrad = ctx.createLinearGradient(0, lakeY, 0, h);
+      lakeGrad.addColorStop(0, '#3e2c42');
+      lakeGrad.addColorStop(0.35, '#261d33');
+      lakeGrad.addColorStop(1, '#120d1a');
+      ctx.fillStyle = lakeGrad;
+      ctx.fillRect(0, lakeY, w, h - lakeY);
+
+      // Soft wide glowing aurora reflection pools across the calm lake (no sharp horizontal lines)
+      const reflColors = [
+        { x: w * 0.24 + Math.sin(t * 0.35) * 35, r: w * 0.30, c: '92, 245, 208', a: 0.16 },
+        { x: w * 0.52 + Math.cos(t * 0.28) * 42, r: w * 0.34, c: '236, 126, 248', a: 0.17 },
+        { x: w * 0.74 + Math.sin(t * 0.24) * 30, r: w * 0.26, c: '248, 172, 206', a: 0.15 }
+      ];
+      for (const rf of reflColors) {
+        const rg = ctx.createRadialGradient(rf.x, lakeY + (h - lakeY) * 0.36, 8, rf.x, lakeY + (h - lakeY) * 0.44, rf.r);
+        rg.addColorStop(0, `rgba(${rf.c}, ${rf.a})`);
+        rg.addColorStop(0.55, `rgba(${rf.c}, ${rf.a * 0.38})`);
+        rg.addColorStop(1, `rgba(${rf.c}, 0)`);
+        ctx.fillStyle = rg;
+        ctx.fillRect(0, lakeY, w, h - lakeY);
+      }
+
+      // 6. Dark lakeside pine grove silhouettes (NO white snow dusting!)
+      const gentleBreeze = Math.sin(t * 0.45) * 0.9;
+      for (const tr of auroraScene.backTrees) {
+        const sway = Math.sin(t * 0.7 + tr.phase) * tr.swayAmp + gentleBreeze;
+        drawWinterFir(tr.x, lakeY + 4, tr.height, tr.width, tr.seed, 'rgba(24, 18, 32, 0.92)', 'rgba(232, 198, 222, 0.10)', sway);
+      }
+
+      // 7. Cozy dark-wood lakeside cabin with warm glowing windows & golden water reflection
+      const cabinX = w < 640 ? w * 0.74 : w * 0.78;
+      drawAuroraLakesideCabin(cabinX, lakeY - 2, w < 640 ? 0.78 : 1.0, t);
+
+      // Foreground framing pine silhouettes on left & right lake banks
+      for (const tr of auroraScene.frontTrees) {
+        const sway = Math.sin(t * 0.8 + tr.phase) * tr.swayAmp + gentleBreeze * 1.3;
+        drawWinterFir(tr.x, h + 12, tr.height, tr.width, tr.seed, 'rgba(14, 10, 20, 0.96)', 'rgba(160, 232, 218, 0.08)', sway);
+      }
+
+      // 8. Soft floating aurora stardust / evening firefly motes (NO snow!)
+      for (const m of auroraScene.motes) {
+        m.x += (m.vx + Math.sin(t * 0.7 + m.phase) * 0.14) * stepScale;
+        m.y += m.vy * stepScale;
+        if (m.y < h * 0.36) { m.y = h - 8; m.x = Math.random() * w; }
+        if (m.x < -10) m.x = w + 10;
+        if (m.x > w + 10) m.x = -10;
+        const glow = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * 1.9 + m.phase));
+        const mg = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r * 3.2);
+        mg.addColorStop(0, `rgba(${m.hue}, ${glow * 0.82})`);
+        mg.addColorStop(1, `rgba(${m.hue}, 0)`);
+        ctx.fillStyle = mg;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r * 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     function drawCyberBuildingLayer(buildings, horizonY, t, isFront) {
@@ -2900,6 +3502,8 @@
         drawWarmLampScene(w, h, t, dt);
       } else if (mode === 'snowy') {
         drawSnowyScene(w, h, t, dt);
+      } else if (mode === 'aurora') {
+        drawAuroraSnowScene(w, h, t, dt);
       } else if (mode === 'cyber') {
         drawCyberpunkScene(w, h, t, dt);
       } else {
@@ -2946,21 +3550,23 @@
         }
       }
 
-      // Subtle window pane mullions (scene-tinted sheen)
-      ctx.strokeStyle = mode === 'midnight'
-        ? 'rgba(255, 196, 118, 0.10)'
-        : mode === 'misty'
-          ? 'rgba(215, 250, 238, 0.08)'
-          : mode === 'snowy'
-            ? 'rgba(224, 244, 255, 0.12)'
-            : mode === 'cyber'
-              ? 'rgba(34, 211, 238, 0.10)'
-              : 'rgba(255,255,255,0.06)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(w * 0.5, 0); ctx.lineTo(w * 0.5, h);
-      ctx.moveTo(0, h * 0.62); ctx.lineTo(w, h * 0.62);
-      ctx.stroke();
+      // Subtle window pane mullions (skip on aurora so the open starry sky has zero crosshair lines)
+      if (mode !== 'aurora') {
+        ctx.strokeStyle = mode === 'midnight'
+          ? 'rgba(255, 196, 118, 0.10)'
+          : mode === 'misty'
+            ? 'rgba(215, 250, 238, 0.08)'
+            : mode === 'snowy'
+              ? 'rgba(224, 244, 255, 0.12)'
+              : mode === 'cyber'
+                ? 'rgba(34, 211, 238, 0.10)'
+                : 'rgba(255,255,255,0.06)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.5, 0); ctx.lineTo(w * 0.5, h);
+        ctx.moveTo(0, h * 0.62); ctx.lineTo(w, h * 0.62);
+        ctx.stroke();
+      }
 
       requestAnimationFrame(drawScenery);
     }
