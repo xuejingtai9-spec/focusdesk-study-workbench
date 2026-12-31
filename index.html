@@ -104,6 +104,70 @@
       background: rgba(48, 24, 10, 0.56);
     }
 
+    body[data-scenery="snowy"] {
+      --background: #0c1726;
+      --content: #122236;
+      --card: #112033;
+      --sidebar: #0d1a2b;
+      --card-border: rgba(196, 230, 255, 0.28);
+      --border: rgba(186, 224, 255, 0.24);
+      --foreground: #f4f9ff;
+      --muted-foreground: #aac6df;
+      --primary: #7dd3fc;
+      --primary-foreground: #072238;
+      --secondary: rgba(186, 224, 255, 0.16);
+      --accent: #bae6fd;
+    }
+    body[data-scenery="snowy"] #sceneryVeil {
+      background: linear-gradient(180deg, rgba(12, 24, 42, 0.10) 0%, rgba(15, 29, 48, 0.20) 100%) !important;
+    }
+    body[data-scenery="snowy"] .glass-panel {
+      background: rgba(16, 32, 52, 0.65);
+      backdrop-filter: blur(13px);
+      -webkit-backdrop-filter: blur(13px);
+      box-shadow: 0 10px 30px rgba(4, 14, 28, 0.28), inset 0 1px 0 rgba(224, 242, 254, 0.20);
+    }
+    body[data-scenery="snowy"] .glass-sidebar {
+      background: rgba(12, 25, 42, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    body[data-scenery="snowy"] .glass-subtle {
+      background: rgba(19, 38, 60, 0.56);
+    }
+
+    body[data-scenery="cyber"] {
+      --background: #080515;
+      --content: #120b29;
+      --card: #110a26;
+      --sidebar: #0c071e;
+      --card-border: rgba(34, 211, 238, 0.30);
+      --border: rgba(232, 121, 249, 0.26);
+      --foreground: #f5f3ff;
+      --muted-foreground: #bcaee0;
+      --primary: #22d3ee;
+      --primary-foreground: #051624;
+      --secondary: rgba(236, 72, 153, 0.18);
+      --accent: #f43f5e;
+    }
+    body[data-scenery="cyber"] #sceneryVeil {
+      background: linear-gradient(180deg, rgba(9, 5, 22, 0.12) 0%, rgba(18, 7, 34, 0.22) 100%) !important;
+    }
+    body[data-scenery="cyber"] .glass-panel {
+      background: rgba(16, 10, 36, 0.68);
+      backdrop-filter: blur(13px);
+      -webkit-backdrop-filter: blur(13px);
+      box-shadow: 0 10px 34px rgba(236, 72, 153, 0.12), inset 0 1px 0 rgba(34, 211, 238, 0.22);
+    }
+    body[data-scenery="cyber"] .glass-sidebar {
+      background: rgba(12, 7, 29, 0.74);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    body[data-scenery="cyber"] .glass-subtle {
+      background: rgba(22, 13, 46, 0.58);
+    }
+
     body[data-scenery="clean"] #sceneryVeil {
       opacity: 0;
     }
@@ -193,6 +257,8 @@
       <option value="rainy">🌧️ 雨夜山林</option>
       <option value="misty">🌲 晨雾森林</option>
       <option value="midnight">🏮 深夜暖灯</option>
+      <option value="snowy">❄️ 凛冬大雪</option>
+      <option value="cyber">🌆 赛博朋克</option>
     </select>
     <span id="peekSpeakingBadge" class="text-xs font-mono px-2 py-0.5 rounded-lg glass-subtle text-[var(--muted-foreground)]">🎙️ 00:00 / 15:00</span>
     <button id="exitSceneryPeekBtn" class="px-3 py-1 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
@@ -290,15 +356,14 @@
         </div>
 
         <!-- Quick Stats -->
-        <div class="space-y-1 text-xs text-[var(--muted-foreground)] px-1">
-          <div class="flex items-center justify-between">
-            <span>累计专注：<strong id="statFocusMins" class="text-[var(--foreground)]">0</strong> 分钟</span>
-            <span>今日闪卡：<strong id="statCardsReviewed" class="text-[var(--foreground)]">0</strong> 张</span>
-          </div>
-          <div class="flex items-center justify-between pt-0.5 border-t border-[var(--border)]">
-            <span>🎙️ 今日口语最低目标</span>
-            <strong id="statSpeakingMins" class="text-[var(--warning)] font-mono">0 / 15 分</strong>
-          </div>
+        <div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] px-1">
+          <span>专注 <strong id="statFocusMins" class="text-[var(--foreground)]">0</strong>m</span>
+          <span>闪卡 <strong id="statCardsReviewed" class="text-[var(--foreground)]">0</strong></span>
+          <button id="sidebarSpeakingIndicator" type="button" title="今日口语状态（点击前往口语题卡）"
+                  class="inline-flex items-center gap-1.5 hover:text-[var(--foreground)] transition cursor-pointer">
+            <span id="sidebarSpeakingDot" class="w-2 h-2 rounded-full bg-[var(--warning)] pulse-beacon shrink-0"></span>
+            <span>口语</span>
+          </button>
         </div>
       </div>
     </aside>
@@ -320,6 +385,8 @@
               <option value="rainy">🌧️ 雨夜山林</option>
               <option value="misty">🌲 晨雾森林</option>
               <option value="midnight">🏮 深夜暖灯</option>
+              <option value="snowy">❄️ 凛冬大雪</option>
+              <option value="cyber">🌆 赛博朋克</option>
               <option value="clean">📄 纯净无干扰</option>
             </select>
           </label>
@@ -389,8 +456,13 @@
               <div class="text-sm font-semibold mt-0.5 truncate">
                 距离目标日期还有 <span id="daysLeftText" class="text-[var(--primary)] font-mono">--</span> 天
               </div>
+              <div id="examTargetHint" class="text-[11px] text-[var(--muted-foreground)] mt-0.5 truncate"></div>
             </div>
-            <input id="examDateInput" type="date" class="px-2 py-1 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]" />
+            <div class="flex flex-col items-end gap-0.5 shrink-0">
+              <span class="text-[10px] text-[var(--muted-foreground)]">冲刺起点</span>
+              <input id="examDateInput" type="date" title="雅思首考冲刺开始日期（默认今天，20 天冲刺周期）"
+                     class="px-2 py-1 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]" />
+            </div>
           </div>
 
           <div id="pluginSpeakingCard" class="glass-panel rounded-2xl px-4 py-3 space-y-2">
@@ -413,24 +485,32 @@
             <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: color-mix(in srgb, var(--border) 80%, transparent);">
               <div id="speakingProgressBar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: var(--warning);"></div>
             </div>
-            <div class="flex items-center justify-between gap-1.5 flex-wrap pt-0.5">
-              <div class="flex items-center gap-1.5">
-                <button id="speakingTimerBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer whitespace-nowrap">
-                  ▶ 开始练口语
-                </button>
-                <button id="speakingAdd5Btn" title="手动补录 5 分钟口语练习" class="px-2 py-1 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer whitespace-nowrap">
-                  +5m
-                </button>
-                <button id="goSpeakingTabBtn" class="px-2 py-1 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer whitespace-nowrap">
-                  题库
-                </button>
+            <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+              <button id="speakingTimerBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer whitespace-nowrap">
+                ▶ 开始练口语
+              </button>
+              <button id="speakingAdd5Btn" title="手动补录 5 分钟口语练习" class="px-2 py-1 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer whitespace-nowrap">
+                +5m
+              </button>
+              <button id="goSpeakingTabBtn" class="px-2 py-1 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer whitespace-nowrap">
+                题库
+              </button>
+            </div>
+            <div class="pt-1.5 border-t border-[var(--border)] space-y-1.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap text-[11px] text-[var(--muted-foreground)]">
+                <label class="flex items-center gap-1.5">
+                  <span>⏰ 每日提醒</span>
+                  <input id="speakingRemindTimeInput" type="time" value="20:00" title="设置每日口语定时提醒时间"
+                         class="px-1.5 py-0.5 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] font-mono cursor-pointer" />
+                </label>
+                <span class="opacity-85">需保持网页打开</span>
               </div>
-              <div class="flex items-center gap-1">
-                <input id="speakingRemindTimeInput" type="time" value="20:00" title="设置每日口语定时提醒时间"
-                       class="px-1.5 py-0.5 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] font-mono cursor-pointer" />
-                <button id="speakingTestRemindBtn" title="测试口语提醒 / 开启浏览器桌面通知"
-                        class="px-2 py-1 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">
-                  🔔
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button id="speakingTestRemindBtn" class="px-2 py-1 rounded-lg text-[11px] border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer whitespace-nowrap">
+                  🔔 测试提醒
+                </button>
+                <button id="speakingNotifyBtn" class="px-2 py-1 rounded-lg text-[11px] border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer whitespace-nowrap">
+                  🖥️ 开启桌面通知
                 </button>
               </div>
             </div>
@@ -482,7 +562,7 @@
             <button data-ielts-tab="writing" class="ielts-tab px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer">✍️ 写作 Writing</button>
             <button data-ielts-tab="speaking" class="ielts-tab px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer flex items-center gap-1.5">
               <span>🎙️ 口语 Speaking</span>
-              <span id="speakingTabBadge" class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--warning)] text-[var(--primary-foreground)]">未满15分</span>
+              <span id="speakingTabDot" class="w-2 h-2 rounded-full bg-[var(--warning)] pulse-beacon shrink-0" title="今日口语未满 15 分钟"></span>
             </button>
           </div>
 
@@ -909,10 +989,27 @@
     // =========================================================================
     // 1. CURATED DATA: IELTS > MNC > HRM > FLASHCARDS > NOTES & MINDMAP
     // =========================================================================
+    function getTodayDateStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDaysToDateStr(dateStr, days) {
+      if (typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return '';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + days);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
     const DEFAULT_DATA = {
       activeNav: 'ielts',
       scenery: 'rainy',
-      examDate: '2027-01-20',
+      examDate: getTodayDateStr(),
+      examSprintDays: 20,
+      examDateCustomized: false,
       plugins: { countdown: true, speakingReminder: true, quote: true },
       speakingReminder: {
         enabled: true,
@@ -1321,9 +1418,14 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(DEFAULT_DATA);
         const parsed = JSON.parse(raw);
+        const needsSprintMigration = parsed.examSprintDays == null;
+        const useTodayExamDate = needsSprintMigration || !parsed.examDate || (!parsed.examDateCustomized && parsed.examDate === '2027-01-20');
         return {
           ...structuredClone(DEFAULT_DATA),
           ...parsed,
+          examDate: useTodayExamDate ? getTodayDateStr() : parsed.examDate,
+          examSprintDays: Math.max(1, Number(parsed.examSprintDays) || 20),
+          examDateCustomized: useTodayExamDate ? false : !!parsed.examDateCustomized,
           plugins: { ...DEFAULT_DATA.plugins, ...(parsed.plugins || {}) },
           speakingReminder: {
             ...structuredClone(DEFAULT_DATA.speakingReminder),
@@ -1369,6 +1471,8 @@
     let drops = [];
     let forestScene = { backTrees: [], midTrees: [], mistPuffs: [], leafDews: [], glassDews: [], sparkles: [], ripples: [] };
     let lampScene = { bokeh: [], motes: [] };
+    let snowScene = { flakes: [], crystals: [], backTrees: [], frontTrees: [], gusts: [] };
+    let cyberScene = { backBuildings: [], frontBuildings: [], cars: [], rain: [], signs: [] };
     let lastFrameTime = performance.now();
 
     function applySceneryTheme(mode) {
@@ -1505,6 +1609,125 @@
         vy: -0.18 - Math.random() * 0.42,
         phase: Math.random() * Math.PI * 2,
         ember: i % 4 === 0
+      }));
+
+      // Snowy Winter entities (Heavy 3-depth Snowfall + Rotating Crystals + Snow-Laden Pines + Wind Gusts)
+      snowScene.flakes = Array.from({ length: 185 }, (_, i) => {
+        const layer = i < 78 ? 0 : (i < 148 ? 1 : 2);
+        return {
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: layer === 0 ? (1.0 + Math.random() * 1.4) : (layer === 1 ? (2.2 + Math.random() * 2.4) : (4.2 + Math.random() * 4.2)),
+          vy: layer === 0 ? (0.85 + Math.random() * 0.8) : (layer === 1 ? (1.45 + Math.random() * 1.2) : (2.1 + Math.random() * 1.5)),
+          vx: -(0.35 + layer * 0.38 + Math.random() * 0.55),
+          swayAmp: 0.4 + layer * 0.55 + Math.random() * 0.5,
+          swayFreq: 0.8 + Math.random() * 1.3,
+          phase: Math.random() * Math.PI * 2,
+          alpha: layer === 0 ? (0.35 + Math.random() * 0.3) : (layer === 1 ? (0.62 + Math.random() * 0.3) : (0.55 + Math.random() * 0.32)),
+          layer
+        };
+      });
+      snowScene.crystals = Array.from({ length: 16 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        size: 6 + Math.random() * 8,
+        vy: 0.95 + Math.random() * 1.1,
+        vx: -(0.45 + Math.random() * 0.7),
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 0.025,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.45 + Math.random() * 0.4
+      }));
+      const snowBackN = Math.max(16, Math.floor(w / 62));
+      const snowFrontN = Math.max(12, Math.floor(w / 86));
+      snowScene.backTrees = Array.from({ length: snowBackN }, (_, i) => {
+        const ratio = i / Math.max(1, snowBackN - 1);
+        const edgeBoost = Math.pow(Math.abs(ratio - 0.5) * 2, 1.3) * 85;
+        return {
+          x: ratio * w + Math.sin(i * 9.3) * 24,
+          height: h * 0.23 + ((i * 43) % 85) + edgeBoost,
+          width: 82 + ((i * 29) % 52),
+          tiers: 5 + (i % 2),
+          phase: i * 0.8,
+          swayAmp: 3.2 + (i % 3) * 1.1
+        };
+      });
+      snowScene.frontTrees = Array.from({ length: snowFrontN }, (_, i) => {
+        const ratio = i / Math.max(1, snowFrontN - 1);
+        const edgeBoost = Math.pow(Math.abs(ratio - 0.5) * 2, 1.25) * 135;
+        return {
+          x: ratio * w + Math.cos(i * 6.7) * 28,
+          height: h * 0.28 + ((i * 59) % 98) + edgeBoost,
+          width: 112 + ((i * 37) % 64),
+          tiers: 6 + (i % 2),
+          phase: i * 0.95 + 1.4,
+          swayAmp: 4.8 + (i % 3) * 1.4
+        };
+      });
+      snowScene.gusts = Array.from({ length: 7 }, (_, i) => ({
+        x: Math.random() * (w + 400) - 200,
+        y: h * (0.18 + i * 0.11),
+        len: 220 + Math.random() * 260,
+        h: 36 + Math.random() * 44,
+        speed: 2.2 + Math.random() * 2.4,
+        alpha: 0.05 + Math.random() * 0.06
+      }));
+
+      // Cyberpunk Neon City entities (Skyline Towers + Neon Signs + Hover-Cars + Synthwave Grid + Neon Rain)
+      const horizonY = h * 0.72;
+      const makeSkyline = (count, minH, maxH, minW, maxW, isFront) => {
+        const arr = [];
+        const step = w / count;
+        for (let i = 0; i < count; i++) {
+          const bw = minW + ((i * 37 + (isFront ? 13 : 7)) % Math.max(12, maxW - minW));
+          const ratio = i / Math.max(1, count - 1);
+          const edgeTall = Math.pow(Math.abs(ratio - 0.5) * 2, 1.2) * (isFront ? 115 : 85);
+          const bh = minH + ((i * 73 + (isFront ? 41 : 19)) % Math.max(20, maxH - minH)) + edgeTall;
+          const bx = i * step + ((i * 19) % 18) - 9;
+          const cols = Math.max(2, Math.floor((bw - 10) / 11));
+          const rows = Math.max(4, Math.floor((bh - 18) / 14));
+          const winSeed = i * 131 + (isFront ? 17 : 3);
+          const neonColors = ['#22d3ee', '#ff2a85', '#a855f7', '#facc15', '#38bdf8'];
+          const accent = neonColors[(i + (isFront ? 1 : 0)) % neonColors.length];
+          arr.push({
+            x: bx,
+            w: bw,
+            h: Math.min(bh, horizonY - 26),
+            cols,
+            rows,
+            winSeed,
+            accent,
+            hasSpire: (i % 3 === 0),
+            spireH: 22 + (i % 4) * 14,
+            hasSign: isFront && (i % 2 === 0) && bw >= 42,
+            signSide: i % 4 === 0 ? 'left' : 'right',
+            signColor: i % 3 === 0 ? '#ff2a85' : (i % 3 === 1 ? '#00f5ff' : '#c084fc'),
+            phase: i * 0.9
+          });
+        }
+        return arr;
+      };
+      cyberScene.backBuildings = makeSkyline(Math.max(18, Math.floor(w / 62)), h * 0.18, h * 0.42, 34, 72, false);
+      cyberScene.frontBuildings = makeSkyline(Math.max(13, Math.floor(w / 92)), h * 0.14, h * 0.34, 44, 96, true);
+      cyberScene.cars = Array.from({ length: 16 }, (_, i) => {
+        const dir = i % 2 === 0 ? 1 : -1;
+        return {
+          x: Math.random() * w,
+          y: h * (0.24 + (i % 8) * 0.056) + (Math.random() - 0.5) * 14,
+          dir,
+          speed: (2.2 + Math.random() * 3.8) * dir,
+          trail: 46 + Math.random() * 78,
+          color: dir > 0 ? '#00f5ff' : '#ff2a85',
+          size: 1.6 + Math.random() * 1.6
+        };
+      });
+      cyberScene.rain = Array.from({ length: 72 }, (_, i) => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        len: 12 + Math.random() * 24,
+        speed: 4.5 + Math.random() * 6,
+        color: i % 3 === 0 ? '255, 42, 133' : (i % 3 === 1 ? '0, 245, 255' : '168, 85, 247'),
+        alpha: 0.14 + Math.random() * 0.24
       }));
     }
 
@@ -2152,6 +2375,509 @@
       }
     }
 
+    function drawSnowPine(x, baseY, height, width, tiers, treeColor, snowColor, sway) {
+      // Dark winter trunk
+      ctx.fillStyle = treeColor;
+      const trunkW = Math.max(6, width * 0.11);
+      const trunkH = height * 0.34;
+      ctx.beginPath();
+      ctx.moveTo(x - trunkW * 0.6, baseY + 6);
+      ctx.lineTo(x + trunkW * 0.6, baseY + 6);
+      ctx.lineTo(x + trunkW * 0.25 + sway * 0.15, baseY - trunkH);
+      ctx.lineTo(x - trunkW * 0.25 + sway * 0.15, baseY - trunkH);
+      ctx.closePath();
+      ctx.fill();
+
+      const startY = baseY - height * 0.10;
+      const crownH = height * 0.90;
+      for (let i = 0; i < tiers; i++) {
+        const t0 = i / tiers;
+        const t1 = Math.min(1, (i + 1.72) / tiers);
+        const tierBaseY = startY - t0 * crownH;
+        const tierTopY = startY - t1 * crownH;
+        const halfW = width * 0.54 * Math.pow(1 - t0 * 0.76, 0.92);
+        const baseSway = sway * Math.pow(t0, 1.35);
+        const tipSway = sway * Math.pow(t1, 1.5);
+        const droop = 8 + (1 - t0) * 10;
+
+        // Evergreen bough silhouette
+        ctx.fillStyle = treeColor;
+        ctx.beginPath();
+        ctx.moveTo(x + tipSway, tierTopY);
+        ctx.quadraticCurveTo(x + baseSway - halfW * 0.45, tierTopY + (tierBaseY - tierTopY) * 0.68, x + baseSway - halfW, tierBaseY + droop);
+        ctx.quadraticCurveTo(x + baseSway, tierBaseY + droop * 0.4, x + baseSway + halfW, tierBaseY + droop);
+        ctx.quadraticCurveTo(x + baseSway + halfW * 0.45, tierTopY + (tierBaseY - tierTopY) * 0.68, x + tipSway, tierTopY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Thick bright white snow blanket resting on upper half of each bough
+        ctx.fillStyle = snowColor;
+        const snowDrop = (tierBaseY - tierTopY) * 0.54;
+        const snowHalfW = halfW * 0.76;
+        ctx.beginPath();
+        ctx.moveTo(x + tipSway, tierTopY);
+        ctx.quadraticCurveTo(x + baseSway - snowHalfW * 0.46, tierTopY + snowDrop * 0.65, x + baseSway - snowHalfW, tierTopY + snowDrop + 4);
+        ctx.quadraticCurveTo(x + baseSway - snowHalfW * 0.35, tierTopY + snowDrop + 10, x + baseSway, tierTopY + snowDrop + 3);
+        ctx.quadraticCurveTo(x + baseSway + snowHalfW * 0.35, tierTopY + snowDrop + 10, x + baseSway + snowHalfW, tierTopY + snowDrop + 4);
+        ctx.quadraticCurveTo(x + baseSway + snowHalfW * 0.46, tierTopY + snowDrop * 0.65, x + tipSway, tierTopY);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    function drawSnowCrystal(x, y, size, rot, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.strokeStyle = `rgba(235, 248, 255, ${alpha})`;
+      ctx.lineWidth = 1.15;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 6; i++) {
+        ctx.rotate(Math.PI / 3);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -size);
+        ctx.moveTo(0, -size * 0.52);
+        ctx.lineTo(-size * 0.28, -size * 0.74);
+        ctx.moveTo(0, -size * 0.52);
+        ctx.lineTo(size * 0.28, -size * 0.74);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawSnowyScene(w, h, t, dt) {
+      const stepScale = dt / 16.67;
+
+      // 1. Crisp arctic twilight-blue snowfall sky
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, '#0a1426');
+      sky.addColorStop(0.34, '#162945');
+      sky.addColorStop(0.68, '#2b476b');
+      sky.addColorStop(0.90, '#3e5e82');
+      sky.addColorStop(1, '#1a2c44');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      // 2. Pale winter moon glow peeking through snowy haze
+      const moonX = w * 0.22;
+      const moonY = h * 0.16;
+      const moonPulse = 0.94 + 0.06 * Math.sin(t * 0.7);
+      const moonHalo = ctx.createRadialGradient(moonX, moonY, 8, moonX, moonY, Math.min(w, h) * 0.42);
+      moonHalo.addColorStop(0, `rgba(240, 249, 255, ${0.42 * moonPulse})`);
+      moonHalo.addColorStop(0.28, `rgba(186, 224, 255, ${0.18 * moonPulse})`);
+      moonHalo.addColorStop(1, 'rgba(148, 197, 255, 0)');
+      ctx.fillStyle = moonHalo;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = 'rgba(240, 249, 255, 0.78)';
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, 22, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3. Snow-covered distant mountains with crisp moonlit ridges
+      ctx.fillStyle = 'rgba(25, 46, 74, 0.76)';
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.68);
+      ctx.lineTo(w * 0.18, h * 0.50);
+      ctx.lineTo(w * 0.36, h * 0.62);
+      ctx.lineTo(w * 0.58, h * 0.46);
+      ctx.lineTo(w * 0.80, h * 0.60);
+      ctx.lineTo(w, h * 0.48);
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Subtle snow sheen on upper ridge peaks
+      ctx.strokeStyle = 'rgba(220, 240, 255, 0.34)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.68);
+      ctx.lineTo(w * 0.18, h * 0.50);
+      ctx.lineTo(w * 0.36, h * 0.62);
+      ctx.lineTo(w * 0.58, h * 0.46);
+      ctx.lineTo(w * 0.80, h * 0.60);
+      ctx.lineTo(w, h * 0.48);
+      ctx.stroke();
+
+      // 4. Far snowfall layer + distant snow-laden pines
+      const windWave = Math.sin(t * 0.45) * 0.85 - 0.55;
+      for (const f of snowScene.flakes) {
+        if (f.layer !== 0) continue;
+        f.x += (f.vx + windWave * 0.6 + Math.sin(t * f.swayFreq + f.phase) * f.swayAmp) * stepScale;
+        f.y += f.vy * stepScale;
+        if (f.y > h + 8) { f.y = -8; f.x = Math.random() * (w + 120); }
+        if (f.x < -12) f.x = w + 10;
+        if (f.x > w + 12) f.x = -10;
+        ctx.fillStyle = `rgba(226, 242, 255, ${f.alpha})`;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (const tr of snowScene.backTrees) {
+        const sway = Math.sin(t * 1.1 + tr.phase) * tr.swayAmp + windWave * 2;
+        drawSnowPine(tr.x, h - 10, tr.height, tr.width, tr.tiers, 'rgba(18, 34, 56, 0.78)', 'rgba(205, 228, 250, 0.58)', sway);
+      }
+
+      // 5. Mid snowfall + blowing snow mist gusts
+      for (const g of snowScene.gusts) {
+        g.x -= g.speed * stepScale;
+        if (g.x + g.len < -80) g.x = w + 80;
+        const gg = ctx.createRadialGradient(g.x, g.y, 6, g.x, g.y, g.len * 0.5);
+        gg.addColorStop(0, `rgba(232, 246, 255, ${g.alpha})`);
+        gg.addColorStop(1, 'rgba(232, 246, 255, 0)');
+        ctx.save();
+        ctx.translate(g.x, g.y);
+        ctx.rotate(-0.14);
+        ctx.scale(1, g.h / (g.len * 0.5));
+        ctx.fillStyle = gg;
+        ctx.beginPath();
+        ctx.arc(0, 0, g.len * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (const f of snowScene.flakes) {
+        if (f.layer !== 1) continue;
+        f.x += (f.vx + windWave + Math.sin(t * f.swayFreq + f.phase) * f.swayAmp) * stepScale;
+        f.y += f.vy * stepScale;
+        if (f.y > h + 10) { f.y = -10; f.x = Math.random() * (w + 150); }
+        if (f.x < -14) f.x = w + 12;
+        if (f.x > w + 14) f.x = -12;
+        ctx.fillStyle = `rgba(244, 250, 255, ${f.alpha})`;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 6. Foreground heavy snow-laden pines
+      for (const tr of snowScene.frontTrees) {
+        const sway = Math.sin(t * 1.25 + tr.phase) * tr.swayAmp + windWave * 3;
+        drawSnowPine(tr.x, h + 4, tr.height, tr.width, tr.tiers, 'rgba(13, 26, 44, 0.90)', 'rgba(236, 247, 255, 0.86)', sway);
+      }
+
+      // 7. Soft snowbank drift along bottom window sill
+      const bankGrad = ctx.createLinearGradient(0, h - 54, 0, h);
+      bankGrad.addColorStop(0, 'rgba(232, 245, 255, 0.72)');
+      bankGrad.addColorStop(0.5, 'rgba(196, 224, 248, 0.85)');
+      bankGrad.addColorStop(1, 'rgba(148, 186, 220, 0.92)');
+      ctx.fillStyle = bankGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      ctx.lineTo(0, h - 28);
+      ctx.quadraticCurveTo(w * 0.22, h - 46, w * 0.48, h - 24);
+      ctx.quadraticCurveTo(w * 0.76, h - 6, w, h - 34);
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // 8. Near heavy bokeh snowflakes + spinning 6-branch ice crystals
+      for (const f of snowScene.flakes) {
+        if (f.layer !== 2) continue;
+        f.x += (f.vx + windWave * 1.4 + Math.sin(t * f.swayFreq + f.phase) * f.swayAmp) * stepScale;
+        f.y += f.vy * stepScale;
+        if (f.y > h + 16) { f.y = -16; f.x = Math.random() * (w + 180); }
+        if (f.x < -18) f.x = w + 14;
+        if (f.x > w + 18) f.x = -14;
+        const sg = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+        sg.addColorStop(0, `rgba(255, 255, 255, ${f.alpha})`);
+        sg.addColorStop(0.55, `rgba(224, 242, 255, ${f.alpha * 0.55})`);
+        sg.addColorStop(1, 'rgba(224, 242, 255, 0)');
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (const c of snowScene.crystals) {
+        c.x += (c.vx + windWave * 1.1 + Math.sin(t * 1.1 + c.phase) * 0.55) * stepScale;
+        c.y += c.vy * stepScale;
+        c.rot += c.vrot * stepScale;
+        if (c.y > h + 20) { c.y = -20; c.x = Math.random() * (w + 140); }
+        if (c.x < -20) c.x = w + 16;
+        if (c.x > w + 20) c.x = -16;
+        drawSnowCrystal(c.x, c.y, c.size, c.rot, c.alpha);
+      }
+
+      // 9. Frosted icy corners vignette + thin snow ridge on window crossbar
+      const frost = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.36, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+      frost.addColorStop(0, 'rgba(220, 242, 255, 0)');
+      frost.addColorStop(1, 'rgba(210, 238, 255, 0.22)');
+      ctx.fillStyle = frost;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = 'rgba(235, 248, 255, 0.34)';
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.62);
+      ctx.quadraticCurveTo(w * 0.25, h * 0.62 - 6, w * 0.5, h * 0.62 - 2);
+      ctx.quadraticCurveTo(w * 0.75, h * 0.62 - 7, w, h * 0.62 - 1);
+      ctx.lineTo(w, h * 0.62 + 2);
+      ctx.lineTo(0, h * 0.62 + 2);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawCyberBuildingLayer(buildings, horizonY, t, isFront) {
+      for (const b of buildings) {
+        const topY = horizonY - b.h;
+        // Building body
+        const bGrad = ctx.createLinearGradient(b.x, topY, b.x, horizonY);
+        if (isFront) {
+          bGrad.addColorStop(0, '#13092b');
+          bGrad.addColorStop(1, '#080417');
+        } else {
+          bGrad.addColorStop(0, '#221048');
+          bGrad.addColorStop(1, '#110829');
+        }
+        ctx.fillStyle = bGrad;
+        ctx.fillRect(b.x, topY, b.w, b.h);
+
+        // Glowing neon edge rim on rooftops and sides
+        ctx.strokeStyle = isFront ? 'rgba(34, 211, 238, 0.34)' : 'rgba(232, 121, 249, 0.22)';
+        ctx.lineWidth = isFront ? 1.2 : 0.9;
+        ctx.strokeRect(b.x + 0.5, topY + 0.5, b.w - 1, b.h);
+
+        // Roof spire & blinking red/magenta aviation beacon
+        if (b.hasSpire) {
+          const sx = b.x + b.w * 0.5;
+          ctx.strokeStyle = isFront ? 'rgba(148, 163, 255, 0.55)' : 'rgba(168, 85, 247, 0.4)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(sx, topY);
+          ctx.lineTo(sx, topY - b.spireH);
+          ctx.stroke();
+
+          const blink = 0.35 + 0.65 * Math.max(0, Math.sin(t * 2.6 + b.phase));
+          const bg = ctx.createRadialGradient(sx, topY - b.spireH, 0, sx, topY - b.spireH, 10);
+          bg.addColorStop(0, `rgba(255, 56, 128, ${blink})`);
+          bg.addColorStop(1, 'rgba(255, 56, 128, 0)');
+          ctx.fillStyle = bg;
+          ctx.beginPath();
+          ctx.arc(sx, topY - b.spireH, 10, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Lit cyberpunk window grid
+        const padX = 6;
+        const padY = 8;
+        const cellW = (b.w - padX * 2) / b.cols;
+        const cellH = (b.h - padY * 2) / b.rows;
+        for (let r = 0; r < b.rows; r++) {
+          for (let c = 0; c < b.cols; c++) {
+            const hash = Math.sin((b.winSeed + r * 31 + c * 17) * 12.9898) * 43758.5453;
+            const frac = hash - Math.floor(hash);
+            if (frac > (isFront ? 0.48 : 0.38)) continue;
+            const flicker = frac < 0.06 ? (0.4 + 0.6 * Math.sin(t * 7 + r + c)) : 1;
+            const winColor = frac < 0.16
+              ? `rgba(0, 245, 255, ${(isFront ? 0.72 : 0.42) * flicker})`
+              : frac < 0.30
+                ? `rgba(255, 42, 133, ${(isFront ? 0.68 : 0.38) * flicker})`
+                : `rgba(250, 204, 21, ${(isFront ? 0.56 : 0.28) * flicker})`;
+            ctx.fillStyle = winColor;
+            ctx.fillRect(
+              b.x + padX + c * cellW + 1.5,
+              topY + padY + r * cellH + 2,
+              Math.max(2.5, cellW - 4),
+              Math.max(2, Math.min(5, cellH - 4))
+            );
+          }
+        }
+
+        // Vertical glowing cyberpunk neon signs mounted on foreground towers
+        if (b.hasSign) {
+          const signX = b.signSide === 'left' ? b.x - 6 : b.x + b.w + 2;
+          const signY = topY + Math.min(34, b.h * 0.22);
+          const signH = Math.min(64, b.h * 0.42);
+          const neonFlicker = 0.84 + 0.16 * Math.sin(t * 4.2 + b.phase * 3);
+          ctx.save();
+          ctx.shadowColor = b.signColor;
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = b.signColor;
+          ctx.globalAlpha = 0.88 * neonFlicker;
+          ctx.fillRect(signX, signY, 4.5, signH);
+          // Tiny neon crossbars inside vertical billboard
+          ctx.fillStyle = '#ffffff';
+          ctx.globalAlpha = 0.75 * neonFlicker;
+          for (let sy = signY + 6; sy < signY + signH - 6; sy += 10) {
+            ctx.fillRect(signX + 1, sy, 2.5, 4);
+          }
+          ctx.restore();
+        }
+      }
+    }
+
+    function drawCyberpunkScene(w, h, t, dt) {
+      const stepScale = dt / 16.67;
+      const horizonY = h * 0.72;
+
+      // 1. Deep synthwave cyberpunk night sky
+      const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
+      sky.addColorStop(0, '#050311');
+      sky.addColorStop(0.36, '#13082c');
+      sky.addColorStop(0.72, '#2d0c4a');
+      sky.addColorStop(1, '#681458');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      // 2. Glowing segmented synthwave neon sun/moon behind the skyline
+      const sunX = w * 0.5;
+      const sunY = horizonY - Math.min(w, h) * 0.14;
+      const sunR = Math.min(w, h) * 0.19;
+
+      const sunBloom = ctx.createRadialGradient(sunX, sunY, sunR * 0.2, sunX, sunY, sunR * 2.8);
+      sunBloom.addColorStop(0, 'rgba(255, 42, 133, 0.42)');
+      sunBloom.addColorStop(0.45, 'rgba(168, 85, 247, 0.20)');
+      sunBloom.addColorStop(1, 'rgba(0, 245, 255, 0)');
+      ctx.fillStyle = sunBloom;
+      ctx.fillRect(0, 0, w, horizonY + 80);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+      ctx.clip();
+      const orbGrad = ctx.createLinearGradient(sunX, sunY - sunR, sunX, sunY + sunR);
+      orbGrad.addColorStop(0, '#ffe066');
+      orbGrad.addColorStop(0.42, '#ff6b4a');
+      orbGrad.addColorStop(0.78, '#ff2a85');
+      orbGrad.addColorStop(1, '#9333ea');
+      ctx.fillStyle = orbGrad;
+      ctx.fillRect(sunX - sunR, sunY - sunR, sunR * 2, sunR * 2);
+
+      // Classic animated retro-cyber scanline stripes slicing lower sun
+      ctx.fillStyle = '#250a3e';
+      for (let i = 0; i < 6; i++) {
+        const offset = ((t * 14 + i * 16) % (sunR * 0.95));
+        const stripeY = sunY + sunR * 0.08 + offset;
+        const stripeH = 2 + (offset / sunR) * 7;
+        ctx.fillRect(sunX - sunR, stripeY, sunR * 2, stripeH);
+      }
+      ctx.restore();
+
+      // 3. Sweeping neon searchlights scanning the sky
+      const beams = [
+        { ox: w * 0.16, color: '0, 245, 255', angleBase: -0.35, amp: 0.26, freq: 0.55 },
+        { ox: w * 0.84, color: '255, 42, 133', angleBase: 0.35, amp: 0.28, freq: 0.48 },
+        { ox: w * 0.52, color: '168, 85, 247', angleBase: 0.0, amp: 0.34, freq: 0.38 }
+      ];
+      for (const bm of beams) {
+        const ang = bm.angleBase + Math.sin(t * bm.freq) * bm.amp;
+        ctx.save();
+        ctx.translate(bm.ox, horizonY);
+        ctx.rotate(ang);
+        const bg = ctx.createLinearGradient(0, 0, 0, -h * 0.95);
+        bg.addColorStop(0, `rgba(${bm.color}, 0.22)`);
+        bg.addColorStop(0.65, `rgba(${bm.color}, 0.06)`);
+        bg.addColorStop(1, `rgba(${bm.color}, 0)`);
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.moveTo(-14, 0);
+        ctx.lineTo(14, 0);
+        ctx.lineTo(95, -h * 0.95);
+        ctx.lineTo(-95, -h * 0.95);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 4. Back skyline + distant hover-cars
+      drawCyberBuildingLayer(cyberScene.backBuildings, horizonY, t, false);
+
+      for (const car of cyberScene.cars) {
+        car.x += car.speed * stepScale;
+        if (car.dir > 0 && car.x - car.trail > w + 40) car.x = -40;
+        if (car.dir < 0 && car.x + car.trail < -40) car.x = w + 40;
+
+        const tailX = car.x - car.dir * car.trail;
+        const cg = ctx.createLinearGradient(car.x, car.y, tailX, car.y);
+        cg.addColorStop(0, car.color);
+        cg.addColorStop(0.35, car.dir > 0 ? 'rgba(0, 245, 255, 0.55)' : 'rgba(255, 42, 133, 0.55)');
+        cg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.strokeStyle = cg;
+        ctx.lineWidth = car.size;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(car.x, car.y);
+        ctx.lineTo(tailX, car.y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(car.x, car.y, car.size * 0.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 5. Foreground detailed megacity towers with glowing vertical neon signs
+      drawCyberBuildingLayer(cyberScene.frontBuildings, horizonY, t, true);
+
+      // 6. Animated 3D perspective synthwave neon grid floor rushing forward
+      const floorGrad = ctx.createLinearGradient(0, horizonY, 0, h);
+      floorGrad.addColorStop(0, '#1e093b');
+      floorGrad.addColorStop(0.45, '#100624');
+      floorGrad.addColorStop(1, '#060312');
+      ctx.fillStyle = floorGrad;
+      ctx.fillRect(0, horizonY, w, h - horizonY);
+
+      // Glowing magenta-cyan horizon laser line
+      ctx.save();
+      ctx.shadowColor = '#ff2a85';
+      ctx.shadowBlur = 14;
+      ctx.strokeStyle = 'rgba(255, 72, 165, 0.92)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY);
+      ctx.lineTo(w, horizonY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Perspective vanishing radial grid lines
+      const vpX = w * 0.5;
+      const gridH = h - horizonY;
+      ctx.strokeStyle = 'rgba(0, 245, 255, 0.30)';
+      ctx.lineWidth = 1.1;
+      for (let i = -12; i <= 12; i++) {
+        const bottomX = vpX + i * (w * 0.13);
+        ctx.beginPath();
+        ctx.moveTo(vpX + i * 18, horizonY);
+        ctx.lineTo(bottomX, h);
+        ctx.stroke();
+      }
+
+      // Continuously scrolling horizontal depth lines (exponential perspective spacing)
+      const hLines = 11;
+      const scrollPhase = (t * 0.72) % 1;
+      for (let i = 0; i < hLines; i++) {
+        const p = (i + scrollPhase) / hLines;
+        const y = horizonY + Math.pow(p, 2.15) * gridH;
+        const alpha = 0.12 + p * 0.50;
+        ctx.strokeStyle = i % 2 === 0 ? `rgba(255, 42, 133, ${alpha})` : `rgba(0, 245, 255, ${alpha})`;
+        ctx.lineWidth = 0.8 + p * 1.1;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      // 7. Glowing neon rain / digital data streaks falling through city air
+      ctx.lineWidth = 1.25;
+      for (const r of cyberScene.rain) {
+        ctx.strokeStyle = `rgba(${r.color}, ${r.alpha})`;
+        ctx.beginPath();
+        ctx.moveTo(r.x, r.y);
+        ctx.lineTo(r.x - 1.2, r.y + r.len);
+        ctx.stroke();
+        r.y += r.speed * stepScale;
+        if (r.y > h + 20) { r.y = -24; r.x = Math.random() * w; }
+      }
+
+      // 8. Subtle CRT holographic scanline sheen
+      ctx.fillStyle = 'rgba(0, 245, 255, 0.025)';
+      for (let sy = (Math.floor(t * 24) % 6); sy < h; sy += 6) {
+        ctx.fillRect(0, sy, w, 1);
+      }
+    }
+
     function drawScenery(now) {
       const t = (now || performance.now()) * 0.001;
       const dt = Math.min(48, Math.max(8, (now || performance.now()) - lastFrameTime));
@@ -2172,6 +2898,10 @@
         drawMistyForestScene(w, h, t, dt);
       } else if (mode === 'midnight') {
         drawWarmLampScene(w, h, t, dt);
+      } else if (mode === 'snowy') {
+        drawSnowyScene(w, h, t, dt);
+      } else if (mode === 'cyber') {
+        drawCyberpunkScene(w, h, t, dt);
       } else {
         // Rainy mountain night
         const grad = ctx.createLinearGradient(0, 0, 0, h);
@@ -2216,12 +2946,16 @@
         }
       }
 
-      // Subtle window pane mullions (warm golden sheen in midnight mode)
+      // Subtle window pane mullions (scene-tinted sheen)
       ctx.strokeStyle = mode === 'midnight'
         ? 'rgba(255, 196, 118, 0.10)'
         : mode === 'misty'
           ? 'rgba(215, 250, 238, 0.08)'
-          : 'rgba(255,255,255,0.06)';
+          : mode === 'snowy'
+            ? 'rgba(224, 244, 255, 0.12)'
+            : mode === 'cyber'
+              ? 'rgba(34, 211, 238, 0.10)'
+              : 'rgba(255,255,255,0.06)';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(w * 0.5, 0); ctx.lineTo(w * 0.5, h);
@@ -2577,20 +3311,36 @@
       const timeInput = document.getElementById('speakingRemindTimeInput');
       if (timeInput && document.activeElement !== timeInput) timeInput.value = sr.remindTime;
 
-      // Sidebar & Peek & Speaking Tab Badge
-      const sideStat = document.getElementById('statSpeakingMins');
-      if (sideStat) {
-        sideStat.textContent = completed ? `${doneMins}/${targetMins} 分 ✓` : `${doneMins}/${targetMins} 分`;
-        sideStat.style.color = completed ? 'var(--success)' : 'var(--warning)';
+      const cardNotifyBtn = document.getElementById('speakingNotifyBtn');
+      if (cardNotifyBtn) {
+        const granted = ('Notification' in window && Notification.permission === 'granted');
+        cardNotifyBtn.textContent = granted ? '✅ 桌面通知已开' : '🖥️ 开启桌面通知';
       }
+
+      // Sidebar & Speaking Tab minimal status dots (avoid duplicate text clutter)
+      const dotColor = completed ? 'var(--success)' : (speakingTimerRunning ? 'var(--primary)' : 'var(--warning)');
+      const dotTitle = completed
+        ? `今日口语已达标（${formatMMSS(doneSecs)} / ${formatMMSS(targetSecs)}）`
+        : (speakingTimerRunning
+          ? `口语练习计时中（${formatMMSS(doneSecs)} / ${formatMMSS(targetSecs)}）`
+          : `今日口语未满 ${targetMins} 分钟（还差 ${leftMins} 分钟）`);
+
+      const sideDot = document.getElementById('sidebarSpeakingDot');
+      const sideInd = document.getElementById('sidebarSpeakingIndicator');
+      if (sideDot) {
+        sideDot.style.background = dotColor;
+        sideDot.classList.toggle('pulse-beacon', !completed);
+      }
+      if (sideInd) sideInd.title = dotTitle;
+
       const peekBadge = document.getElementById('peekSpeakingBadge');
       if (peekBadge) peekBadge.textContent = `🎙️ ${formatMMSS(doneSecs)} / ${formatMMSS(targetSecs)}`;
 
-      const tabBadge = document.getElementById('speakingTabBadge');
-      if (tabBadge) {
-        tabBadge.textContent = completed ? '✓ 已达标' : (speakingTimerRunning ? `${formatMMSS(doneSecs)}` : `还差${leftMins}分`);
-        tabBadge.style.background = completed ? 'var(--success)' : (speakingTimerRunning ? 'var(--primary)' : 'var(--warning)');
-        tabBadge.style.color = completed ? '#052e16' : (speakingTimerRunning ? 'var(--primary-foreground)' : '#261202');
+      const tabDot = document.getElementById('speakingTabDot');
+      if (tabDot) {
+        tabDot.style.background = dotColor;
+        tabDot.classList.toggle('pulse-beacon', !completed);
+        tabDot.title = dotTitle;
       }
 
       // Active Alert Banner numbers
@@ -2646,6 +3396,7 @@
               <label class="flex items-center gap-1.5">
                 <span>提醒时间</span>
                 <input id="spBarRemindTime" type="time" value="${sr.remindTime}" class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] font-mono cursor-pointer" />
+                <span class="opacity-80">（需保持网页打开）</span>
               </label>
               <label class="flex items-center gap-1.5">
                 <span>每日最少</span>
@@ -2715,12 +3466,18 @@
       speakingTimerRunning = false;
     }
 
+    function openSpeakingCueCard(scrollToCard = true) {
+      switchNav('ielts');
+      setIeltsTab('speaking');
+      renderSpeaking();
+      if (scrollToCard) {
+        const cardEl = document.getElementById('speakingDetail') || document.getElementById('ielts-tab-speaking');
+        if (cardEl) setTimeout(() => cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
+      }
+    }
+
     function toggleSpeakingTimer(jumpToSpeaking = false) {
       const sr = ensureSpeakingReminderState();
-      if (jumpToSpeaking) {
-        switchNav('ielts');
-        setIeltsTab('speaking');
-      }
       if (speakingTimerRunning) {
         stopSpeakingTimer();
         saveState();
@@ -2729,10 +3486,14 @@
         return;
       }
 
+      if (jumpToSpeaking) {
+        openSpeakingCueCard(true);
+      }
+
       speakingTimerRunning = true;
       document.getElementById('speakingAlertBanner').classList.add('hidden');
       renderSpeakingReminderUI();
-      showToast('🎙️ 已开始口语练习计时，加油开口说！');
+      showToast('🎙️ 已打开口语题卡并开始计时，先开口作答吧！');
 
       speakingTimerInterval = setInterval(() => {
         const key = getLocalDateKey();
@@ -2852,12 +3613,10 @@
       }
     }
 
-    document.getElementById('speakingTimerBtn').addEventListener('click', () => toggleSpeakingTimer(false));
+    document.getElementById('speakingTimerBtn').addEventListener('click', () => toggleSpeakingTimer(true));
     document.getElementById('speakingAdd5Btn').addEventListener('click', () => addManualSpeakingMins(5));
-    document.getElementById('goSpeakingTabBtn').addEventListener('click', () => {
-      switchNav('ielts');
-      setIeltsTab('speaking');
-    });
+    document.getElementById('goSpeakingTabBtn').addEventListener('click', () => openSpeakingCueCard(true));
+    document.getElementById('sidebarSpeakingIndicator').addEventListener('click', () => openSpeakingCueCard(true));
     document.getElementById('speakingRemindTimeInput').addEventListener('change', (e) => {
       const sr = ensureSpeakingReminderState();
       sr.remindTime = e.target.value || '20:00';
@@ -2866,14 +3625,14 @@
       speakingBannerDismissedForSession = false;
       saveState();
       renderSpeakingReminderUI();
-      showToast(`每日口语定时提醒已设为 ${sr.remindTime}`);
+      showToast(`每日口语定时提醒已设为 ${sr.remindTime}（需保持网页打开）`);
     });
     document.getElementById('speakingTestRemindBtn').addEventListener('click', () => triggerSpeakingReminder(true));
+    document.getElementById('speakingNotifyBtn').addEventListener('click', requestSpeakingBrowserNotify);
     document.getElementById('alertStartSpeakingBtn').addEventListener('click', () => {
       if (!speakingTimerRunning) toggleSpeakingTimer(true);
       else {
-        switchNav('ielts');
-        setIeltsTab('speaking');
+        openSpeakingCueCard(true);
         document.getElementById('speakingAlertBanner').classList.add('hidden');
       }
     });
@@ -2907,9 +3666,21 @@
       qCard.classList.toggle('hidden', !showQ);
       strip.classList.toggle('hidden', !showC && !showS && !showQ);
 
-      document.getElementById('examDateInput').value = state.examDate;
-      const diff = Math.ceil((new Date(state.examDate) - new Date()) / 86400000);
+      const sprintStart = state.examDate || getTodayDateStr();
+      const sprintDays = Math.max(1, Number(state.examSprintDays) || 20);
+      const targetDateStr = addDaysToDateStr(sprintStart, sprintDays);
+      document.getElementById('examDateInput').value = sprintStart;
+      let diff = NaN;
+      if (targetDateStr) {
+        const [ey, em, ed] = targetDateStr.split('-').map(Number);
+        const targetDay = new Date(ey, em - 1, ed);
+        const todayDay = new Date();
+        todayDay.setHours(0, 0, 0, 0);
+        diff = Math.round((targetDay - todayDay) / 86400000);
+      }
       document.getElementById('daysLeftText').textContent = Number.isFinite(diff) ? Math.max(0, diff) : '--';
+      const hintEl = document.getElementById('examTargetHint');
+      if (hintEl) hintEl.textContent = targetDateStr ? `目标日：${targetDateStr}（${sprintDays} 天冲刺）` : '';
 
       const q = DAILY_QUOTES[quoteIdx % DAILY_QUOTES.length];
       document.getElementById('dailyQuoteEn').textContent = q.en;
@@ -2919,6 +3690,7 @@
 
     document.getElementById('examDateInput').addEventListener('change', (e) => {
       state.examDate = e.target.value;
+      state.examDateCustomized = true;
       saveState();
       renderPlugins();
     });
@@ -3016,6 +3788,7 @@
       speakingBannerDismissedForSession = false;
       document.getElementById('speakingAlertBanner').classList.add('hidden');
       state = structuredClone(DEFAULT_DATA);
+      state.examDate = getTodayDateStr();
       saveState();
       initAllViews();
       document.getElementById('pluginsModal').classList.add('hidden');
@@ -3398,26 +4171,37 @@
     }
 
     let activeSpeakingId = SPEAKING_CARDS[0].id;
+    let revealedSpeakingSamples = {};
     function renderSpeaking() {
-      document.getElementById('speakingList').innerHTML = SPEAKING_CARDS.map(c => `
+      document.getElementById('speakingList').innerHTML = SPEAKING_CARDS.map(c => {
+        const hasDraft = !!(state.speakingDrafts[c.id] && state.speakingDrafts[c.id].trim());
+        const revealed = !!revealedSpeakingSamples[c.id];
+        return `
         <button data-sp="${c.id}" class="w-full text-left p-3 rounded-xl text-xs transition cursor-pointer ${c.id === activeSpeakingId ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'glass-subtle hover:bg-[var(--secondary)]'}">
-          <div class="font-bold">${c.part} · ${c.title}</div>
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="font-bold truncate">${c.part} · ${c.title}</span>
+            ${revealed ? '<span class="text-[10px] opacity-85 shrink-0">已看示范</span>' : (hasDraft ? '<span class="text-[10px] opacity-85 shrink-0">已写草稿</span>' : '')}
+          </div>
           <div class="opacity-80 mt-0.5 truncate">${c.prompt}</div>
-        </button>
-      `).join('');
-      document.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('click', () => { activeSpeakingId = b.dataset.sp; renderSpeaking(); }));
+        </button>`;
+      }).join('');
+      document.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('click', () => {
+        stopSpeaking();
+        activeSpeakingId = b.dataset.sp;
+        renderSpeaking();
+      }));
 
       const cur = SPEAKING_CARDS.find(c => c.id === activeSpeakingId) || SPEAKING_CARDS[0];
       const draft = state.speakingDrafts[cur.id] || '';
+      const isRevealed = !!revealedSpeakingSamples[cur.id];
       document.getElementById('speakingDetail').innerHTML = `
         <div class="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <span class="text-xs text-[var(--primary)] font-semibold">${cur.part}</span>
+            <span class="text-xs text-[var(--primary)] font-semibold">${cur.part} · 实战题卡</span>
             <h3 class="text-base font-bold mt-0.5">${cur.title}</h3>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <button id="speakPromptBtn" class="px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer shrink-0">🔊 读题目</button>
-            <button id="speakSampleBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer shrink-0">🔊 听示范朗读</button>
+            <button id="speakPromptBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer shrink-0">🔊 读题目</button>
           </div>
         </div>
         <div class="p-2.5 rounded-xl glass-subtle flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -3428,7 +4212,7 @@
             </label>
             <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
               <span>语速</span>
-              <select id="speakingRateSelect" class="px-2 py-1 rounded-lg text-xs bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)]">
+              <select id="speakingRateSelect" class="px-2 py-1 rounded-lg text-xs bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] min-w-[126px]">
                 <option value="0.82">0.82x 慢速精听</option>
                 <option value="0.92">0.92x 雅思标准</option>
                 <option value="1.0">1.0x 原速</option>
@@ -3438,7 +4222,7 @@
           </div>
           <span id="ttsVoiceNotice" class="text-xs text-[var(--muted-foreground)]"></span>
         </div>
-        <p class="p-3 rounded-xl glass-subtle text-xs font-medium">${cur.prompt}</p>
+        <p class="p-3.5 rounded-xl glass-subtle text-sm font-medium leading-relaxed border-l-2" style="border-left-color: var(--primary);">${cur.prompt}</p>
         <div>
           <div class="text-xs font-semibold mb-1.5">答题拆解思路：</div>
           <ul class="space-y-1 text-xs text-[var(--muted-foreground)] list-disc pl-5">
@@ -3446,12 +4230,30 @@
           </ul>
         </div>
         <div>
-          <div class="text-xs font-semibold mb-1">高分参考示范：</div>
-          <p class="p-3 rounded-xl glass-subtle text-xs leading-relaxed">${cur.sample}</p>
+          <label class="text-xs font-semibold block mb-1">✍️ 我的实战作答 / 关键词草稿（先自己说一遍再对照，自动保存）：</label>
+          <textarea id="spDraftInput" rows="4" placeholder="先开口模拟回答，或写下你的个人真实经历与关键词，答完后点击下方展开高分示范..." class="w-full p-2.5 rounded-xl text-xs bg-[var(--card)] border border-[var(--border)]">${draft}</textarea>
         </div>
-        <div>
-          <label class="text-xs font-semibold block mb-1">我的专属回答草稿（自动保存）：</label>
-          <textarea id="spDraftInput" rows="4" placeholder="套用上方思路写下你的个人真实经历..." class="w-full p-2.5 rounded-xl text-xs bg-[var(--card)] border border-[var(--border)]">${draft}</textarea>
+        <div class="rounded-xl glass-subtle p-3.5 space-y-2.5">
+          ${isRevealed ? `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-semibold text-[var(--primary)]">✨ 高分参考示范（已展开）</div>
+              <div class="flex items-center gap-1.5">
+                <button id="speakSampleBtn" class="px-3 py-1 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer shrink-0">🔊 听示范朗读</button>
+                <button id="hideSampleBtn" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer shrink-0">🙈 收起示范</button>
+              </div>
+            </div>
+            <p class="text-xs leading-relaxed pt-1 border-t border-[var(--border)]">${cur.sample}</p>
+          ` : `
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="space-y-0.5 min-w-0">
+                <div class="text-xs font-semibold">🔒 高分参考示范（答完后再展开）</div>
+                <div class="text-xs text-[var(--muted-foreground)]">先独立开口练完本题或写完要点，再展开对照地道表达与示范朗读</div>
+              </div>
+              <button id="revealSampleBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer shrink-0">
+                ✅ 我已答完，展开示范答案
+              </button>
+            </div>
+          `}
         </div>
       `;
       populateSpeakingVoiceUI();
@@ -3466,7 +4268,25 @@
         populateSpeakingVoiceUI();
       });
       document.getElementById('speakPromptBtn').addEventListener('click', () => toggleSpeak(cur.prompt, 'speakPromptBtn', '🔊 读题目'));
-      document.getElementById('speakSampleBtn').addEventListener('click', () => toggleSpeak(cur.sample, 'speakSampleBtn', '🔊 听示范朗读'));
+      const revealBtn = document.getElementById('revealSampleBtn');
+      if (revealBtn) {
+        revealBtn.addEventListener('click', () => {
+          revealedSpeakingSamples[cur.id] = true;
+          renderSpeaking();
+        });
+      }
+      const speakSampleBtn = document.getElementById('speakSampleBtn');
+      if (speakSampleBtn) {
+        speakSampleBtn.addEventListener('click', () => toggleSpeak(cur.sample, 'speakSampleBtn', '🔊 听示范朗读'));
+      }
+      const hideSampleBtn = document.getElementById('hideSampleBtn');
+      if (hideSampleBtn) {
+        hideSampleBtn.addEventListener('click', () => {
+          stopSpeaking();
+          revealedSpeakingSamples[cur.id] = false;
+          renderSpeaking();
+        });
+      }
       document.getElementById('spDraftInput').addEventListener('input', (e) => {
         state.speakingDrafts[cur.id] = e.target.value;
         saveState();
